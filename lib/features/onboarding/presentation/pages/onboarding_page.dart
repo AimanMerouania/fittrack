@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import '../../../../core/themes/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'dart:html' as html;
 
 class OnboardingPage extends StatefulWidget {
-  const OnboardingPage({super.key});
+  /// Appelé quand l'utilisateur termine la présentation.
+  final VoidCallback onFinished;
+
+  const OnboardingPage({super.key, required this.onFinished});
 
   @override
   State<OnboardingPage> createState() => _OnboardingPageState();
@@ -88,10 +89,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                           if (_currentPage == _contents.length - 1) {
                             final prefs = await SharedPreferences.getInstance();
                             await prefs.setBool('has_seen_onboarding', true);
-                            // Recharger la page pour afficher le login
-                            if (kIsWeb) {
-                              html.window.location.reload();
-                            }
+                            widget.onFinished();
                           } else {
                             _pageController.nextPage(
                               duration: const Duration(milliseconds: 300),

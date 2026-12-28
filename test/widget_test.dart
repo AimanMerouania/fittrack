@@ -1,30 +1,50 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:fittrack/features/auth/data/repositories/mock_auth_repository.dart';
+import 'package:fittrack/features/auth/presentation/pages/login_page.dart';
+import 'package:fittrack/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:fittrack/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const FitTrackApp());
+  // Retire l'écran puis laisse finir ses animations, sinon un minuteur reste actif
+  Future<void> fermer(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 2));
+  }
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+  Future<void> attendre(WidgetTester tester) async {
     await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+  }
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('Au premier lancement, la présentation mène à la connexion',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(FitTrackApp(authRepository: MockAuthRepository()));
+    await attendre(tester);
+    expect(find.byType(OnboardingPage), findsOneWidget);
+
+    await tester.tap(find.text('Suivant'));
+    await attendre(tester);
+    await tester.tap(find.text('Suivant'));
+    await attendre(tester);
+    await tester.tap(find.text("C'est parti !"));
+    await attendre(tester);
+
+    expect(find.byType(LoginPage), findsOneWidget);
+    await fermer(tester);
+  });
+
+  testWidgets('Ensuite, l\'application ouvre directement la connexion',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({'has_seen_onboarding': true});
+    await tester.pumpWidget(FitTrackApp(authRepository: MockAuthRepository()));
+    await attendre(tester);
+
+    expect(find.byType(OnboardingPage), findsNothing);
+    expect(find.byType(LoginPage), findsOneWidget);
+    await fermer(tester);
   });
 }

@@ -1,91 +1,70 @@
-# 🏋️‍♂️ FitTrack - Application de Fitness Premium
+# FitTrack
 
-FitTrack est une application mobile de suivi d'entraînement développée en **Flutter**, conçue pour offrir une expérience utilisateur fluide, motivante et esthétique (Dark Mode / Glassmorphism).
+Application de suivi d'entraînement sportif, développée avec Flutter. Projet d'études réalisé en binôme par Aiman Merouania et Youssef Abdelmoumene (décembre 2025).
 
-## 🎯 Ce que l'application apporte
+*Captures réalisées avec les données de démonstration.*
 
-### 🎧 Pour l'utilisateur
-1.  **Suivi structuré** : Consultation d'exercices par muscle, création de programmes personnalisés (Bras, Dos, Full Body...), et historique détaillé.
-2.  **Motivation et discipline** : Visualisation de la progression (Graphiques Néon), Gamification (Barre d'XP "Titan"), et objectifs clairs.
-3.  **Accessibilité et simplicité** : Interface "Cyberpunk" responsive et intuitive avec **synchronisation cloud Firebase**.
-4.  **Gain de temps** : Lancement de séance en 1 clic, catalogue d'exercices intégré avec images explicatives.
+| Accueil | Programmes | Calendrier | Statistiques |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/captures/accueil.png" width="190" alt="Accueil avec la barre d'expérience"> | <img src="docs/captures/programmes.png" width="190" alt="Liste des programmes"> | <img src="docs/captures/calendrier.png" width="190" alt="Calendrier des séances"> | <img src="docs/captures/stats.png" width="190" alt="Graphiques de progression"> |
 
-### 📱 Valeur ajoutée fonctionnelle
-| Fonction | Apport réel |
-| :--- | :--- |
-| **Authentification Firebase** | Sécurise les données, synchronisation multi-appareils |
-| **Programmes Premium** | Interface ultra-moderne avec statistiques et prévisualisations |
-| **Base de données Cloud** | Sauvegarde automatique sur Firebase Firestore |
-| **Mode Séance Active** | Chronomètre intégré, validation des séries en temps réel |
-| **Statistiques** | Graphiques interactifs (Charts) pour visualiser le volume et l'équilibre |
-| **Gamification** | Système d'XP et de niveaux pour rendre le sport addictif |
-| **UI Moderne** | Design **Glassmorphism**, animations fluides, Thème Sombre & Néon |
-| **Images d'Exercices** | Illustrations professionnelles avec indications anatomiques |
+## Fonctionnalités
 
-## 🎓 Stack Technique (Pédagogie)
+- Bibliothèque d'exercices avec recherche
+- Création et modification de programmes
+- Séance active avec chronomètre et minuteur de repos
+- Calendrier pour planifier les séances
+- Statistiques : séances de la semaine et répartition par muscle
+- Points d'expérience : 150 XP par séance, et un seuil qui augmente de 20 % à chaque niveau
 
-Ce projet démontre la maîtrise des compétences clés du développement mobile moderne :
+## Limites actuelles
 
-*   **Framework** : Flutter (Dart)
-*   **Architecture** : Clean Architecture (Presentation, Domain, Data)
-*   **State Management** : **BLoC / Cubit** (Gestion d'état réactive et propre)
-*   **Backend** : **Firebase** (Authentication, Firestore Database)
-*   **Persistence Locale** : **Sqflite** (Cache local, mode hors-ligne)
-*   **Data Source** : Repository Pattern (Abstrait, permet de switcher Mock/Firebase)
-*   **UI/UX** : Material 3, Custom Themes, Animations (flutter_animate), Composants réutilisables (GlassCard)
-*   **Graphiques** : Intégration de `fl_chart`
-*   **Assets** : Images d'exercices générées par IA
+- Les données restent en mémoire : elles sont perdues à la fermeture de l'application. Un stockage SQLite est écrit, mais pas encore branché.
+- Sans configuration Firebase, la connexion est une démonstration : n'importe quel e-mail convient.
+- L'écran d'inscription n'est pas terminé.
+- L'analyse de posture proposée avec les vidéos est une simulation : ses scores sont aléatoires.
+- Les chiffres de la page Profil sont des exemples fixes.
+- L'application est vérifiée dans le navigateur, pas sur Android ni iOS.
 
-## 🔥 Configuration Firebase
+## Architecture
 
-FitTrack utilise Firebase pour l'authentification et la base de données cloud.
+Le code est organisé par fonctionnalité (`lib/features/`). Les principales suivent trois couches :
 
-### Configuration rapide:
+- `domain` : les entités et les interfaces des repositories
+- `data` : leurs implémentations (démonstration, SQLite, Firebase)
+- `presentation` : les pages et la gestion d'état avec BLoC / Cubit
 
-1. **Consultez le guide complet**: Voir [FIREBASE_SETUP.md](FIREBASE_SETUP.md)
-2. **Créez un projet Firebase**: https://console.firebase.google.com/
-3. **Copiez vos clés** dans `lib/core/config/firebase_config.dart`
-4. **Activez Authentication** (Email/Password) dans la console
-5. **Créez une base Firestore** avec les règles de sécurité
+Les pages dépendent des interfaces. On change donc de source de données dans `lib/main.dart`, sans toucher aux écrans.
 
-### Mode Mock (sans Firebase):
+Bibliothèques principales : `flutter_bloc`, `fl_chart`, `table_calendar`, `flutter_animate`, `firebase_auth`.
 
-Si Firebase n'est pas configuré, l'application fonctionne en **mode Mock** avec des données de démonstration locales.
+## Lancer le projet
 
-## 🚀 Comment lancer le projet
+Il faut Flutter (projet vérifié avec la version 3.38) et Chrome.
 
-1.  **Installation des dépendances** :
-    ```bash
-    flutter pub get
-    ```
+```bash
+flutter pub get
+flutter run -d chrome
+```
 
-2.  **Lancement (Web ou Mobile)** :
-    ```bash
-    flutter run -d chrome
-    ```
+### Avec Firebase (facultatif)
 
-3.  **Configuration Firebase** (optionnel mais recommandé):
-    - Suivez les instructions dans [FIREBASE_SETUP.md](FIREBASE_SETUP.md)
+1. Créer un projet Firebase, y ajouter une application Web et activer la connexion par e-mail.
+2. Copier `firebase.example.json` vers `firebase.json` et le remplir. Ce fichier n'est pas suivi par Git.
+3. Lancer :
 
-## 📸 Fonctionnalités Principales
+```bash
+flutter run -d chrome --dart-define-from-file=firebase.json
+```
 
-- ✅ **Onboarding animé** avec design premium
-- ✅ **Authentification Firebase** (Email/Password + Google Sign-In)
-- ✅ **Page d'accueil** avec gamification (XP Bar)
-- ✅ **Bibliothèque d'exercices** avec images explicatives
-- ✅ **Créateur de programmes** avec interface intuitive
-- ✅ **Page Programmes Premium** avec statistiques et prévisualisations
-- ✅ **Mode séance active** avec chronomètre
-- ✅ **Statistiques et graphiques** de progression
-- ✅ **Synchronisation cloud** Firebase Firestore
+## Tests
 
-## 🎨 Design
+```bash
+flutter test
+```
 
-- **Thème sombre** avec effets glassmorphism
-- **Couleurs néon** (Cyan, Purple, Green)
-- **Animations fluides** avec flutter_animate
-- **Typographie** Google Fonts (Outfit)
-- **Images d'exercices** professionnelles
+Ils couvrent le premier lancement, l'accès à la connexion et le calcul des niveaux.
 
----
-*Développé avec passion pour repousser les limites du fitness mobile.*
+## Documentation
+
+[Rapport du projet (PDF)](docs/rapport-fittrack.pdf), rédigé en décembre 2025.

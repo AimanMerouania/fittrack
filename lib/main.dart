@@ -34,34 +34,27 @@ void main() async {
   // Initialiser Firebase
   AuthRepository authRepository;
 
-  // TEMPORAIRE: Forcer le mode Mock pour tester l'application
-  // Pour activer Firebase, changez cette ligne en: if (FirebaseConfig.isConfigured) {
-  if (false) {
-    // Mode Mock forcé
+  if (FirebaseConfig.isConfigured) {
     try {
       await Firebase.initializeApp(
-        options: FirebaseOptions(
+        options: const FirebaseOptions(
           apiKey: FirebaseConfig.apiKey,
           authDomain: FirebaseConfig.authDomain,
           projectId: FirebaseConfig.projectId,
           storageBucket: FirebaseConfig.storageBucket,
           messagingSenderId: FirebaseConfig.messagingSenderId,
           appId: FirebaseConfig.appId,
-          measurementId: FirebaseConfig.measurementId,
-          databaseURL: FirebaseConfig.databaseURL, // Realtime Database URL
         ),
       );
 
       // Utiliser Firebase Auth
       authRepository = FirebaseAuthRepository();
-      print('✅ Firebase initialisé avec succès!');
     } catch (e) {
-      print('⚠️ Erreur Firebase: $e - Utilisation du mode Mock');
+      debugPrint('Firebase indisponible, données de démonstration : $e');
       authRepository = MockAuthRepository();
     }
   } else {
-    print('⚠️ Firebase non configuré - Utilisation du mode Mock');
-    print('📖 Consultez FIREBASE_SETUP.md pour configurer Firebase');
+    // Sans configuration, connexion de démonstration
     authRepository = MockAuthRepository();
   }
 
@@ -158,7 +151,9 @@ class _AppViewState extends State<AppView> {
                 }
               },
             )
-          : const OnboardingPage(),
+          : OnboardingPage(
+              onFinished: () => setState(() => _hasSeenOnboarding = true),
+            ),
     );
   }
 }
