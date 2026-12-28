@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
-import '../../../../core/services/posture_correction_service.dart';
 import '../../../../core/themes/app_theme.dart';
 import '../../../../core/widgets/glass_card.dart';
 import '../../../../core/data/exercise_videos.dart';
@@ -20,10 +19,7 @@ class ExerciseVideoPage extends StatefulWidget {
 }
 
 class _ExerciseVideoPageState extends State<ExerciseVideoPage> {
-  final PostureCorrectionService _postureService = PostureCorrectionService();
   late YoutubePlayerController _youtubeController;
-  bool _isAnalyzing = false;
-  PostureAnalysis? _currentAnalysis;
   ExerciseVideoData? _videoData;
 
   @override
@@ -121,16 +117,6 @@ class _ExerciseVideoPageState extends State<ExerciseVideoPage> {
 
                 const SizedBox(height: 24),
 
-                // Contrôles IA
-                _buildAIControls(),
-
-                const SizedBox(height: 24),
-
-                // Analyse IA en temps réel
-                if (_isAnalyzing) _buildPostureAnalysis(),
-
-                const SizedBox(height: 24),
-
                 // Description détaillée
                 _buildDescription(),
 
@@ -167,224 +153,12 @@ class _ExerciseVideoPageState extends State<ExerciseVideoPage> {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(18),
-        child: Stack(
-          children: [
-            // Lecteur YouTube
-            YoutubePlayer(
-              controller: _youtubeController,
-              aspectRatio: 16 / 9,
-            ),
-
-            // Overlay d'analyse IA
-            if (_isAnalyzing && _currentAnalysis != null)
-              Positioned(
-                top: 16,
-                right: 16,
-                child: _buildScoreOverlay(),
-              ),
-          ],
+        child: YoutubePlayer(
+          controller: _youtubeController,
+          aspectRatio: 16 / 9,
         ),
       ),
     ).animate().fadeIn(duration: 600.ms).slideY(begin: 0.2, end: 0);
-  }
-
-  Widget _buildScoreOverlay() {
-    final score = _currentAnalysis!.score;
-    final color = score >= 90
-        ? Colors.green
-        : score >= 75
-            ? Colors.orange
-            : Colors.red;
-
-    return GlassCard(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      margin: EdgeInsets.zero,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.psychology, color: color, size: 20),
-          const SizedBox(width: 8),
-          Text(
-            'IA: $score%',
-            style: TextStyle(
-              color: color,
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-            ),
-          ),
-        ],
-      ),
-    )
-        .animate(onPlay: (controller) => controller.repeat())
-        .shimmer(duration: 2000.ms);
-  }
-
-  Widget _buildAIControls() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        children: [
-          Expanded(
-            child: ElevatedButton.icon(
-              onPressed: () {
-                setState(() {
-                  _isAnalyzing = !_isAnalyzing;
-                });
-              },
-              icon: Icon(_isAnalyzing ? Icons.stop : Icons.psychology),
-              label: Text(_isAnalyzing ? 'ARRÊTER L\'IA' : 'ACTIVER L\'IA'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor:
-                    _isAnalyzing ? Colors.red : AppTheme.neonPurple,
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    ).animate().fadeIn(delay: 200.ms);
-  }
-
-  Widget _buildPostureAnalysis() {
-    return StreamBuilder<PostureAnalysis>(
-      stream: _postureService.analyzePosture(),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
-        }
-
-        _currentAnalysis = snapshot.data;
-        final analysis = snapshot.data!;
-
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: GlassCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.psychology,
-                      color: AppTheme.neonPurple,
-                      size: 24,
-                    ),
-                    const SizedBox(width: 12),
-                    const Text(
-                      'ANALYSE IA EN TEMPS RÉEL',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-
-                // Score global
-                _buildScoreBar(analysis.score),
-
-                const SizedBox(height: 16),
-
-                // Corrections
-                ...analysis.corrections
-                    .map((correction) => _buildCorrectionItem(correction)),
-              ],
-            ),
-          ),
-        ).animate().fadeIn().slideX(begin: -0.2, end: 0);
-      },
-    );
-  }
-
-  Widget _buildScoreBar(int score) {
-    final color = score >= 90
-        ? Colors.green
-        : score >= 75
-            ? Colors.orange
-            : Colors.red;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            const Text(
-              'Score de posture',
-              style: TextStyle(
-                color: Colors.white70,
-                fontSize: 14,
-              ),
-            ),
-            Text(
-              '$score%',
-              style: TextStyle(
-                color: color,
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: LinearProgressIndicator(
-            value: score / 100,
-            minHeight: 12,
-            backgroundColor: Colors.white.withOpacity(0.1),
-            valueColor: AlwaysStoppedAnimation<Color>(color),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildCorrectionItem(PostureCorrection correction) {
-    final color = correction.severity == Severity.high
-        ? Colors.red
-        : correction.severity == Severity.medium
-            ? Colors.orange
-            : correction.severity == Severity.low
-                ? Colors.yellow
-                : Colors.green;
-
-    return Container(
-      margin: const EdgeInsets.only(top: 12),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: color.withOpacity(0.3),
-          width: 1,
-        ),
-      ),
-      child: Row(
-        children: [
-          Text(
-            correction.icon,
-            style: const TextStyle(fontSize: 24),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              correction.message,
-              style: TextStyle(
-                color: color,
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-        ],
-      ),
-    ).animate().fadeIn().slideX(begin: 0.2, end: 0);
   }
 
   Widget _buildDescription() {

@@ -71,7 +71,7 @@ class ExerciseDetailPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
 
-                  // Bouton Vidéo + IA (NOUVEAU)
+                  // Bouton Vidéo
                   FadeIn(
                     delay: 150,
                     child: _buildVideoButton(context),
@@ -249,51 +249,17 @@ class ExerciseDetailPage extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          const Text(
-                            'VIDÉO TUTORIEL',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1.2,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppTheme.neonGreen,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: const [
-                                Icon(
-                                  Icons.auto_awesome,
-                                  size: 12,
-                                  color: Colors.black,
-                                ),
-                                SizedBox(width: 4),
-                                Text(
-                                  'IA',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.black,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+                      const Text(
+                        'VIDÉO TUTORIEL',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1.2,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Correction de posture en temps réel',
+                        'Démonstration du mouvement',
                         style: TextStyle(
                           fontSize: 12,
                           color: Colors.white.withOpacity(0.7),

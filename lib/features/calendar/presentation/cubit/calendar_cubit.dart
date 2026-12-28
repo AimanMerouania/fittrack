@@ -2,6 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import '../../domain/entities/scheduled_workout_entity.dart';
 import '../../domain/repositories/calendar_repository.dart';
+import '../../domain/training_streak.dart';
 
 part 'calendar_state.dart';
 
@@ -22,11 +23,14 @@ class CalendarCubit extends Cubit<CalendarState> {
 
       final workouts =
           await _repository.getScheduledWorkoutsForRange(start, end);
+      // La série peut commencer avant le mois affiché
+      final allWorkouts = await _repository.getScheduledWorkouts();
 
       emit(state.copyWith(
         status: CalendarStatus.success,
         scheduledWorkouts: workouts,
         selectedMonth: month,
+        streak: trainingStreak(allWorkouts, DateTime.now()),
       ));
     } catch (e) {
       emit(state.copyWith(

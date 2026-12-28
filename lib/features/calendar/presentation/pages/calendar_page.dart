@@ -227,6 +227,8 @@ class _CalendarViewState extends State<CalendarView> {
             ? (completedWorkouts / totalWorkouts * 100).toInt()
             : 0;
 
+        final streak = state.streak;
+
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
@@ -252,8 +254,8 @@ class _CalendarViewState extends State<CalendarView> {
               Expanded(
                 child: _buildStatCard(
                   icon: Icons.local_fire_department,
-                  label: 'Streak',
-                  value: '5 jours',
+                  label: 'D\'affilée',
+                  value: streak > 1 ? '$streak jours' : '$streak jour',
                   color: AppTheme.neonPurple,
                 ),
               ),

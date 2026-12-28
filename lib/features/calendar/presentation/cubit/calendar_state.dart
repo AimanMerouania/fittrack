@@ -9,6 +9,7 @@ class CalendarState extends Equatable {
   final DateTime selectedMonth;
   final DateTime? selectedDay;
   final String? errorMessage;
+  final int streak; // jours d'affilée, calculés sur toutes les séances
 
   CalendarState({
     this.status = CalendarStatus.initial,
@@ -17,6 +18,7 @@ class CalendarState extends Equatable {
     DateTime? selectedMonth,
     this.selectedDay,
     this.errorMessage,
+    this.streak = 0,
   }) : selectedMonth = selectedMonth ?? DateTime.now();
 
   CalendarState copyWith({
@@ -26,6 +28,7 @@ class CalendarState extends Equatable {
     DateTime? selectedMonth,
     DateTime? selectedDay,
     String? errorMessage,
+    int? streak,
   }) {
     return CalendarState(
       status: status ?? this.status,
@@ -34,6 +37,7 @@ class CalendarState extends Equatable {
       selectedMonth: selectedMonth ?? this.selectedMonth,
       selectedDay: selectedDay ?? this.selectedDay,
       errorMessage: errorMessage ?? this.errorMessage,
+      streak: streak ?? this.streak,
     );
   }
 
@@ -45,5 +49,6 @@ class CalendarState extends Equatable {
         selectedMonth,
         selectedDay,
         errorMessage,
+        streak,
       ];
 }

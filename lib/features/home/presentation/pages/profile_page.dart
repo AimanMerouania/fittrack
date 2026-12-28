@@ -4,13 +4,35 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../../../core/themes/app_theme.dart';
 import '../../../../core/widgets/glass_card.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../gamification/presentation/bloc/gamification_cubit.dart';
+import '../../../stats/presentation/bloc/stats_cubit.dart';
+import '../../../workouts/domain/repositories/workout_repository.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) =>
+          StatsCubit(context.read<WorkoutRepository>())..loadStats(),
+      child: const ProfileView(),
+    );
+  }
+}
+
+class ProfileView extends StatelessWidget {
+  const ProfileView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
     final user = context.select((AuthBloc bloc) => bloc.state.user);
+    final progress = context.watch<GamificationCubit>().state.stats;
+    final workouts = context.watch<StatsCubit>().state;
+    final loaded = workouts.status == StatsStatus.success;
+    final name = (user.displayName != null && user.displayName!.isNotEmpty)
+        ? user.displayName!
+        : 'Athlète FitTrack';
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -50,50 +72,34 @@ class ProfilePage extends StatelessWidget {
                 Center(
                   child: Column(
                     children: [
-                      Stack(
-                        children: [
-                          Container(
-                            width: 120,
-                            height: 120,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(color: AppTheme.neonBlue, width: 3),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppTheme.neonBlue.withOpacity(0.4),
-                                  blurRadius: 20,
-                                  spreadRadius: 2,
-                                ),
-                              ],
-                              image: const DecorationImage(
-                                image: NetworkImage('https://i.pravatar.cc/300'), // Mock Avatar
-                                fit: BoxFit.cover,
-                              ),
+                      Container(
+                        width: 120,
+                        height: 120,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppTheme.neonBlue.withOpacity(0.15),
+                          border: Border.all(color: AppTheme.neonBlue, width: 3),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppTheme.neonBlue.withOpacity(0.4),
+                              blurRadius: 20,
+                              spreadRadius: 2,
                             ),
+                          ],
+                        ),
+                        child: Text(
+                          name[0].toUpperCase(),
+                          style: const TextStyle(
+                            fontSize: 48,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
                           ),
-                          Positioned(
-                            bottom: 0,
-                            right: 0,
-                            child: Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: const BoxDecoration(
-                                color: AppTheme.neonGreen,
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.edit,
-                                size: 16,
-                                color: Colors.black,
-                              ),
-                            ),
-                          ),
-                        ],
+                        ),
                       ).animate().scale(duration: 400.ms, curve: Curves.easeOutBack),
                       const SizedBox(height: 16),
                       Text(
-                        (user.displayName != null && user.displayName!.isNotEmpty) 
-                            ? user.displayName! 
-                            : 'Athlète FitTrack',
+                        name,
                         style: const TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
@@ -108,9 +114,9 @@ class ProfilePage extends StatelessWidget {
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(color: AppTheme.neonPurple.withOpacity(0.5)),
                         ),
-                        child: const Text(
-                          'Niveau 5 - Titan',
-                          style: TextStyle(
+                        child: Text(
+                          'Niveau ${progress.level} - ${progress.title}',
+                          style: const TextStyle(
                             color: AppTheme.neonPurple,
                             fontWeight: FontWeight.bold,
                           ),
@@ -125,11 +131,11 @@ class ProfilePage extends StatelessWidget {
                 // Stats Row
                 Row(
                   children: [
-                    Expanded(child: _ProfileStat(value: '12', label: 'Séances', color: AppTheme.neonBlue)),
+                    Expanded(child: _ProfileStat(value: loaded ? '${workouts.history.length}' : '–', label: 'Séances', color: AppTheme.neonBlue)),
                     const SizedBox(width: 16),
-                    Expanded(child: _ProfileStat(value: '4h30', label: 'Temps', color: Colors.orange)),
+                    Expanded(child: _ProfileStat(value: loaded ? workouts.totalTime : '–', label: 'Temps', color: Colors.orange)),
                     const SizedBox(width: 16),
-                    Expanded(child: _ProfileStat(value: '350', label: 'XP', color: AppTheme.neonGreen)),
+                    Expanded(child: _ProfileStat(value: '${progress.currentXP}', label: 'XP', color: AppTheme.neonGreen)),
                   ],
                 ).animate().fadeIn(delay: 200.ms).slideX(),
 

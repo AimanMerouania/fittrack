@@ -85,6 +85,12 @@ class StatsState extends Equatable {
     this.muscleDistribution = const {},
   });
 
+  /// Durée totale des séances terminées, par exemple « 4h25 ».
+  String get totalTime {
+    final minutes = history.fold<int>(0, (sum, w) => sum + w.duration) ~/ 60;
+    return '${minutes ~/ 60}h${(minutes % 60).toString().padLeft(2, '0')}';
+  }
+
   StatsState copyWith({
     StatsStatus? status,
     List<WorkoutEntity>? history,

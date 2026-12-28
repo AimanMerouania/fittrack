@@ -10,10 +10,10 @@ Application de suivi d'entraînement sportif, développée avec Flutter. Projet 
 
 ## Fonctionnalités
 
-- Bibliothèque d'exercices avec recherche
+- Bibliothèque d'exercices avec recherche et vidéos de démonstration
 - Création et modification de programmes
 - Séance active avec chronomètre et minuteur de repos
-- Calendrier pour planifier les séances
+- Calendrier pour planifier les séances et suivre les jours d'affilée
 - Statistiques : séances de la semaine et répartition par muscle
 - Points d'expérience : 150 XP par séance, et un seuil qui augmente de 20 % à chaque niveau
 
@@ -22,8 +22,7 @@ Application de suivi d'entraînement sportif, développée avec Flutter. Projet 
 - Les données restent en mémoire : elles sont perdues à la fermeture de l'application. Un stockage SQLite est écrit, mais pas encore branché.
 - Sans configuration Firebase, la connexion est une démonstration : n'importe quel e-mail convient.
 - L'écran d'inscription n'est pas terminé.
-- L'analyse de posture proposée avec les vidéos est une simulation : ses scores sont aléatoires.
-- Les chiffres de la page Profil sont des exemples fixes.
+- Les préférences de la page Profil (mode sombre, notifications, langue) ne sont pas encore actives.
 - L'application est vérifiée dans le navigateur, pas sur Android ni iOS.
 
 ## Architecture
@@ -63,7 +62,7 @@ flutter run -d chrome --dart-define-from-file=firebase.json
 flutter test
 ```
 
-Ils couvrent le premier lancement, l'accès à la connexion et le calcul des niveaux.
+Ils couvrent le premier lancement, l'accès à la connexion, le calcul des niveaux, les jours d'affilée et les chiffres du profil.
 
 ## Documentation
 
