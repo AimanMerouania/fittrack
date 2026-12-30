@@ -1,5 +1,7 @@
 # FitTrack
 
+[![Tests](https://github.com/AimanMerouania/fittrack/actions/workflows/tests.yml/badge.svg)](https://github.com/AimanMerouania/fittrack/actions/workflows/tests.yml)
+
 Application de suivi d'entraînement sportif, développée avec Flutter. Projet d'études réalisé en binôme par Aiman Merouania et Youssef Abdelmoumene (décembre 2025).
 
 *Captures réalisées avec les données de démonstration.*
@@ -62,7 +64,7 @@ flutter run -d chrome --dart-define-from-file=firebase.json
 flutter test
 ```
 
-Ils couvrent le premier lancement, l'accès à la connexion, le calcul des niveaux, les jours d'affilée et les chiffres du profil.
+Ils couvrent le premier lancement, l'accès à la connexion, le calcul des niveaux, les jours d'affilée et les chiffres du profil. À chaque envoi sur GitHub, le workflow `Tests` les relance.
 
 ## Documentation
 
